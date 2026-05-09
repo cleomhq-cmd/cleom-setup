@@ -17,11 +17,13 @@ git clone git@github.com:cleomhq-cmd/cleom-setup.git
 cd cleom-setup
 ```
 
-### 2. Pedir el archivo de entorno (opcional)
+### 2. Pedir los archivos de entorno (opcional)
 
-Pedile al team lead el `.env.staging` y dejalo en este directorio. Si todavía no existen secretos compartidos, `./cleom.sh setup` arma un `.env` desde `.env.example` para que la landing arranque local-only.
+El repo trae **templates** `.env.staging` y `.env.production` con placeholders (`YOUR_*`). Pedile al team lead los valores reales para cada uno (Supabase URL, keys, DB password) y editalos in-place.
 
-> **Seguridad:** los archivos `.env.*` nunca se committean. El pre-commit hook bloquea cualquier intento de commit con secretos.
+Si todavía no existen secretos compartidos, `./cleom.sh setup` arma un `.env` desde `.env.example` para que la landing arranque local-only.
+
+> **Seguridad:** los archivos `.env`, `.env.staging` y `.env.production` nunca se committean (están en `.gitignore`). Solo `.env.example` se versiona. El pre-commit hook bloquea cualquier intento de commit con secretos.
 
 ### 3. Correr setup
 
@@ -120,12 +122,24 @@ Todas las llaves están documentadas en `.env.example`.
 
 ### Cómo funciona
 
-1. Ponés `.env.staging` o `.env.production` en este directorio (del team lead) — o usás el bootstrap automático desde `.env.example` si todavía no hay secretos compartidos
-2. `./cleom.sh env staging` lo copia a `.env` y corre `generate-envs.py`
+1. El repo trae templates `.env.staging` y `.env.production`. Editás los placeholders (`YOUR_*`) con los valores reales de cada proyecto Supabase.
+2. `./cleom.sh env staging` (o `production`) copia el template elegido a `.env` y corre `generate-envs.py`.
 3. `generate-envs.py` lee el `.env.example` de cada servicio y produce `envs/<service>.env` con:
    - URLs Docker-internas (`http://cleom-api:8001` en vez de `localhost`)
    - Mapeos de nombres de vars (cuando un servicio espera otro nombre)
    - Mismos nombres que en deploys cloud — sin remapeo manual
+
+### Switcher staging ↔ production
+
+```bash
+./cleom.sh env                    # muestra cuál está activo + lista disponibles
+./cleom.sh env staging            # switch a staging (apunta a Supabase staging)
+./cleom.sh env production         # switch a production (apunta a Supabase prod)
+```
+
+Si los servicios están corriendo, el comando ofrece `force-recreate` para que el cambio tome efecto. Si no, basta con `./cleom.sh up`.
+
+> **Cuidado con `production`:** esta config apunta el Docker local a la DB real de prod. Cualquier mutación desde tu app local impacta clientes reales. Usar solo para debug puntual; idealmente usar `staging` para todo desarrollo.
 
 ## Cómo sumar un servicio nuevo
 

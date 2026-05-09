@@ -84,7 +84,11 @@ _show_env() {
     if [ -f .env ]; then
         env_name=$(grep -m1 '^CLEOM_ENV=' .env 2>/dev/null | cut -d= -f2)
         if [ -n "$env_name" ]; then
-            echo "[env: $env_name]"
+            if [ "$env_name" = "production" ]; then
+                echo -e "${RED}${BOLD}[env: production — DB de PRODUCCIÓN, cuidado con mutaciones]${NC}"
+            else
+                echo "[env: $env_name]"
+            fi
         else
             echo "[env: unknown — missing CLEOM_ENV in .env]"
         fi
@@ -142,6 +146,19 @@ case "$1" in
             echo ""
             read -p "Continue anyway? [y/N] " confirm
             [ "$confirm" != "y" ] && [ "$confirm" != "Y" ] && exit 1
+        fi
+
+        if [ "$target" = "production" ]; then
+            echo ""
+            echo -e "${RED}${BOLD}WARNING:${NC} estás a punto de activar el entorno ${BOLD}production${NC}."
+            echo "Tu Docker local va a apuntar a la DB de producción real. Cualquier"
+            echo "mutación (signup, update, delete) impacta clientes reales."
+            echo ""
+            read -p "¿Seguro? Escribí 'yes' para confirmar: " prod_confirm
+            if [ "$prod_confirm" != "yes" ]; then
+                echo "Cancelado."
+                exit 1
+            fi
         fi
 
         cp "$env_file" .env

@@ -83,7 +83,16 @@ if [ -f .env ]; then
     pass ".env file exists"
 
     env_name=$(grep -m1 '^CLEOM_ENV=' .env 2>/dev/null | cut -d= -f2)
-    [ -n "$env_name" ] && pass "CLEOM_ENV=$env_name" || warn "CLEOM_ENV not set in .env"
+    if [ -n "$env_name" ]; then
+        pass "CLEOM_ENV=$env_name"
+        if [ "$env_name" = "production" ]; then
+            warn "CLEOM_ENV=production — Docker local apunta a la DB de PRODUCCIÓN."
+            warn "Toda mutación impacta clientes reales. Usar solo para debug puntual."
+            warn "Cambiar a staging con: ./cleom.sh env staging"
+        fi
+    else
+        warn "CLEOM_ENV not set in .env"
+    fi
 
     # Llaves críticas para que los servicios actuales funcionen.
     CRITICAL_KEYS="SUPABASE_URL SUPABASE_KEY DATABASE_URL"
