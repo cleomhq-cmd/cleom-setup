@@ -1,0 +1,15 @@
+# Environment files (contain secrets)
+.env
+.env.*
+!.env.example
+*.env
+
+# Generated per-service env files
+envs/
+
+# Local overrides
+.env.local
+.env.*.local
+
+# Machine-specific Claude Code config
+.claude/settings.local.json

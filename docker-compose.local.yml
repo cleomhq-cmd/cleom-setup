@@ -1,0 +1,30 @@
+# Docker Compose Override for Local Development
+# Adds volume mounts for hot-reload.
+
+services:
+  cleom-ui-landing:
+    volumes:
+      - ../cleom-ui-landing:/app:cached
+      - /app/node_modules
+      - /app/.next
+    # Wipe Turbopack's persistent SST cache on every start. Si el container
+    # muere mid-write (crash, reload, Docker Desktop sleep) la cache se corrompe
+    # y Next entra en panic en el siguiente boot.
+    command: sh -c "rm -rf .next/dev/cache/turbopack && npm run dev"
+    environment:
+      - WATCHPACK_POLLING=true
+
+  cleom-ui-platform:
+    volumes:
+      - ../cleom-ui-platform:/app:cached
+      - /app/node_modules
+      - /app/.next
+    command: sh -c "rm -rf .next/dev/cache/turbopack && npm run dev"
+    environment:
+      - WATCHPACK_POLLING=true
+
+  cleom-app-backend:
+    volumes:
+      - ../cleom-app-backend:/app:cached
+      - /app/node_modules
+    command: npm run dev
